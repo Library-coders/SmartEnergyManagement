@@ -215,3 +215,8 @@ def renewable(city: str = "New Delhi", lat: float = 28.6, lon: float = 77.2):
 		raise HTTPException(status_code=502, detail=f"Failed to fetch renewable data: {exc}") from exc
 
 
+if __name__ == "__main__":
+	import uvicorn
+	uvicorn.run(app, host="0.0.0.0", port=8000)
+
+

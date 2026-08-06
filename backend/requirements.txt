@@ -1,3 +1,5 @@
-numpy
 fastapi
-uvicorn
+uvicorn[standard]
+numpy
+httpx
+python-multipart
