@@ -78,6 +78,20 @@ def _compute_convergence_from_history(history: Any) -> int:
 	return 1
 
 
+def _compute_dashboard_stats(result: dict[str, Any], demand_profile: dict[str, Any]) -> dict[str, Any]:
+	total_demand = float(np.sum(np.asarray(demand_profile.get("total", []), dtype=float)))
+	reliability = float(result.get("best_reliability", 0.0))
+	total_cost = float(result.get("best_cost", 0.0))
+	active_generators = int(len(generators_module.get_generators()))
+	carbon_score = float(np.clip(100.0 - (total_cost / max(total_demand, 1.0)) * 10.0, 0.0, 100.0))
+	return {
+		"totalCost": round(total_cost, 2),
+		"reliability": round(reliability, 2),
+		"generators": active_generators,
+		"carbonScore": round(carbon_score, 2),
+	}
+
+
 def _run_optimizer_with_cache(config_override: dict[str, Any] | None = None):
 	global _LAST_OPTIMIZER_RESULT
 	stream = optimizer_module.run_optimizer(config_override=config_override)
@@ -103,6 +117,14 @@ def _run_random_only_result(demand_profile):
 		"generations_run": 0,
 		"unmet_mwh": 0.0,
 	}
+
+
+def _get_latest_optimizer_result():
+	global _LAST_OPTIMIZER_RESULT
+	if _LAST_OPTIMIZER_RESULT is None:
+		stream = optimizer_module.run_optimizer(config_override=_PENDING_CONFIG_OVERRIDE or None)
+		_LAST_OPTIMIZER_RESULT = _drain_generator(stream)
+	return _LAST_OPTIMIZER_RESULT
 
 
 @app.get("/api/health")
@@ -179,6 +201,26 @@ def benchmark():
 			"reliability": float(hybrid_result["best_reliability"]),
 			"convergence": _compute_convergence_from_history(hybrid_result.get("convergence_history")),
 		},
+	}
+
+
+@app.get("/api/stats")
+def get_stats():
+	demand_profile = demand_module.generate_demand_profile()
+	result = _get_latest_optimizer_result()
+	return _compute_dashboard_stats(result, demand_profile)
+
+
+@app.post("/api/optimize")
+def optimize(payload: dict[str, Any] | None = None):
+	global _LAST_OPTIMIZER_RESULT
+	stream = optimizer_module.run_optimizer(config_override=numpy_to_python(payload or {}) or None)
+	result = _drain_generator(stream)
+	_LAST_OPTIMIZER_RESULT = result
+	return {
+		"status": "complete",
+		"stats": _compute_dashboard_stats(result, demand_module.generate_demand_profile()),
+		"result": numpy_to_python(result),
 	}
 
 
