@@ -553,6 +553,347 @@ h1 {
   padding: 0.2rem 0;
 }
 
+.simulation-page {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+.simulation-header,
+.simulation-header-actions,
+.simulation-state,
+.simulation-section-heading,
+.simulation-chart-heading,
+.simulation-chart-legend,
+.simulation-schedule-legend {
+  display: flex;
+  align-items: center;
+}
+
+.simulation-header,
+.simulation-section-heading {
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.simulation-header {
+  align-items: flex-end;
+  padding: 0.25rem 0.2rem 0.35rem;
+}
+
+.simulation-header h1 {
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+  letter-spacing: -0.04em;
+}
+
+.simulation-header p,
+.simulation-section-heading p {
+  max-width: 62ch;
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.simulation-header-actions {
+  flex: none;
+  gap: 1rem;
+}
+
+.simulation-state {
+  gap: 0.55rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.simulation-state i,
+.simulation-chart-legend i,
+.simulation-schedule-legend i {
+  display: inline-block;
+  width: 0.58rem;
+  height: 0.58rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.simulation-state.is-running i {
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
+  animation: simulation-pulse 1.4s ease-in-out infinite;
+}
+
+.simulation-controls,
+.simulation-chart,
+.simulation-schedule {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--panel);
+}
+
+.simulation-controls,
+.simulation-schedule {
+  padding: 1.35rem 1.5rem;
+}
+
+.simulation-section-heading h2,
+.simulation-chart-heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.015em;
+}
+
+.simulation-parameter-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 1.25rem;
+}
+
+.simulation-parameter-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0 1.25rem;
+  border: 0;
+  border-right: 1px solid var(--border);
+}
+
+.simulation-parameter-group:first-child {
+  padding-left: 0;
+}
+
+.simulation-parameter-group:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.simulation-parameter-group legend {
+  width: 100%;
+  padding: 0 0 0.6rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.simulation-parameter-group legend span {
+  margin-left: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.simulation-range {
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.simulation-range-heading,
+.simulation-range-bounds {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.simulation-range-heading label {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.simulation-range-heading output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.simulation-range input {
+  display: block;
+  width: 100%;
+  height: 1.35rem;
+  margin: 0.45rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.simulation-range input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.simulation-range-bounds {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.simulation-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.simulation-chart {
+  padding: 1.15rem 1.1rem 0.8rem;
+}
+
+.simulation-chart-heading {
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.simulation-chart-heading span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.simulation-chart-legend {
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+  min-height: 1.8rem;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.simulation-chart-legend span,
+.simulation-schedule-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.simulation-chart-legend i {
+  width: 0.5rem;
+  height: 0.16rem;
+  border-radius: 999px;
+}
+
+.simulation-chart-canvas {
+  height: 15rem;
+  min-width: 0;
+}
+
+.simulation-chart-empty,
+.simulation-schedule-empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--muted);
+  text-align: center;
+}
+
+.simulation-chart-empty {
+  height: 15rem;
+  font-size: 0.84rem;
+}
+
+.simulation-schedule {
+  min-width: 0;
+}
+
+.simulation-schedule-legend {
+  gap: 0.9rem;
+  flex: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.simulation-schedule-legend i {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 0.2rem;
+  background: var(--panel-strong);
+}
+
+.simulation-schedule-legend i.is-on,
+.schedule-cell.is-on {
+  background: var(--accent-strong);
+}
+
+.simulation-schedule-scroll {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+.simulation-schedule-table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.simulation-schedule-table th,
+.simulation-schedule-table td {
+  padding: 0.42rem 0.5rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.simulation-schedule-table thead th {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.simulation-schedule-table thead th:first-child,
+.simulation-schedule-table tbody th {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.simulation-schedule-table tbody th {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.schedule-cell {
+  display: block;
+  min-width: 1.4rem;
+  height: 0.75rem;
+  border-radius: 0.2rem;
+  background: var(--panel-strong);
+}
+
+.simulation-schedule-empty {
+  min-height: 7rem;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.simulation-schedule-empty span:last-child {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.simulation-error {
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(244, 63, 94, 0.24);
+  border-radius: 0.9rem;
+  background: rgba(244, 63, 94, 0.08);
+  color: #fda4af;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes simulation-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -567,6 +908,10 @@ h1 {
   .bottom-grid {
     grid-template-columns: 1fr;
   }
+
+  .simulation-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 720px) {
@@ -578,5 +923,51 @@ h1 {
   .stats-grid,
   .weather-content {
     grid-template-columns: 1fr;
+  }
+
+  .simulation-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .simulation-header-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .simulation-header-actions .primary-button {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .simulation-controls,
+  .simulation-schedule {
+    padding: 1.1rem;
+  }
+
+  .simulation-parameter-groups {
+    grid-template-columns: 1fr;
+  }
+
+  .simulation-parameter-group,
+  .simulation-parameter-group:first-child,
+  .simulation-parameter-group:last-child {
+    padding: 0;
+    border: 0;
+  }
+
+  .simulation-parameter-group + .simulation-parameter-group {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .simulation-results {
+    grid-template-columns: 1fr;
+  }
+
+  .simulation-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
