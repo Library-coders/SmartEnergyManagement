@@ -2,9 +2,6 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Cloud, Sun, Wind, Zap } from 'lucide-react'
 
-const weatherUrl =
-	'https://api.open-meteo.com/v1/forecast?latitude=23.73&longitude=85.31&current=temperature_2m,wind_speed_10m,cloud_cover&daily=solar_radiation_sum&timezone=Asia%2FKolkata&forecast_days=1'
-
 function Metric({ icon: Icon, label, value }) {
 	return (
 		<div className="weather-metric">
@@ -30,7 +27,10 @@ export default function WeatherWidget() {
 			setError('')
 
 			try {
-				const response = await fetch(weatherUrl, { signal: controller.signal })
+				const response = await fetch(
+					'https://api.open-meteo.com/v1/forecast?latitude=23.73&longitude=85.31&current=temperature_2m,wind_speed_10m,cloud_cover&daily=solar_radiation_sum&timezone=Asia%2FKolkata&forecast_days=1',
+					{ signal: controller.signal },
+				)
 
 				if (!response.ok) {
 					throw new Error(`Weather request failed (${response.status})`)

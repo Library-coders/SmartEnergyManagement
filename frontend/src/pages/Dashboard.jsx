@@ -66,72 +66,92 @@ export default function Dashboard() {
 	const [zoneError, setZoneError] = useState('')
 
 	const loadStats = useCallback(async () => {
-		setStatsLoading(true)
-		setStatsError('')
+		const response = await fetch('http://localhost:8000/api/stats')
 
-		try {
-			const response = await fetch('http://localhost:8000/api/stats')
+		if (response.status === 404) {
+			return fallbackStats
+		}
 
-			if (response.status === 404) {
-				setStats(fallbackStats)
-				return
-			}
+		if (!response.ok) {
+			throw new Error(`Stats request failed (${response.status})`)
+		}
 
-			if (!response.ok) {
-				throw new Error(`Stats request failed (${response.status})`) 
-			}
-
-			const payload = await response.json()
-			setStats({
-				totalCost: Number(payload.totalCost ?? payload.total_cost ?? fallbackStats.totalCost),
-				reliability: Number(payload.reliability ?? payload.reliability_pct ?? fallbackStats.reliability),
-				generators: Number(payload.generators ?? payload.activeGenerators ?? fallbackStats.generators),
-				carbonScore: Number(payload.carbonScore ?? payload.carbon_score ?? fallbackStats.carbonScore),
-			})
-		} catch (fetchError) {
-			setStats(fallbackStats)
-			setStatsError('Unable to load live stats.')
-		} finally {
-			setStatsLoading(false)
+		const payload = await response.json()
+		return {
+			totalCost: Number(payload.cost ?? payload.totalCost ?? payload.total_cost ?? fallbackStats.totalCost),
+			reliability: Number(payload.reliability ?? payload.reliability_pct ?? fallbackStats.reliability),
+			generators: Number(
+				payload.active_generators ?? payload.generators ?? payload.activeGenerators ?? fallbackStats.generators,
+			),
+			carbonScore: Number(payload.carbonScore ?? payload.carbon_score ?? fallbackStats.carbonScore),
 		}
 	}, [])
 
 	const loadDemandZones = useCallback(async () => {
-		setZoneLoading(true)
-		setZoneError('')
+		const response = await fetch('http://localhost:8000/api/demand')
 
-		try {
-			const response = await fetch('http://localhost:8000/api/demand')
+		if (!response.ok) {
+			throw new Error(`Demand request failed (${response.status})`)
+		}
 
-			if (!response.ok) {
-				throw new Error(`Demand request failed (${response.status})`)
-			}
+		const payload = await response.json()
+		const currentHour = Number(
+			new Intl.DateTimeFormat('en-GB', {
+				timeZone: 'Asia/Kolkata',
+				hour: 'numeric',
+				hour12: false,
+			}).format(new Date()),
+		)
 
-			const payload = await response.json()
-			const currentHour = Number(
-				new Intl.DateTimeFormat('en-GB', {
-					timeZone: 'Asia/Kolkata',
-					hour: 'numeric',
-					hour12: false,
-				}).format(new Date()),
-			)
-
-			setZoneData({
-				residential: payload.residential?.[currentHour] ?? 0,
-				industrial: payload.industrial?.[currentHour] ?? 0,
-				hospital: payload.hospital?.[currentHour] ?? 0,
-			})
-		} catch (fetchError) {
-			setZoneData({ residential: 0, industrial: 0, hospital: 0 })
-			setZoneError('Unable to load zone demand.')
-		} finally {
-			setZoneLoading(false)
+		return {
+			residential: payload.residential?.[currentHour] ?? 0,
+			industrial: payload.industrial?.[currentHour] ?? 0,
+			hospital: payload.hospital?.[currentHour] ?? 0,
 		}
 	}, [])
 
 	useEffect(() => {
+		let active = true
+
 		loadStats()
+			.then((nextStats) => {
+				if (active) {
+					setStats(nextStats)
+				}
+			})
+			.catch(() => {
+				if (active) {
+					setStats(fallbackStats)
+					setStatsError('Unable to load live stats.')
+				}
+			})
+			.finally(() => {
+				if (active) {
+					setStatsLoading(false)
+				}
+			})
+
 		loadDemandZones()
+			.then((nextZoneData) => {
+				if (active) {
+					setZoneData(nextZoneData)
+				}
+			})
+			.catch(() => {
+				if (active) {
+					setZoneData({ residential: 0, industrial: 0, hospital: 0 })
+					setZoneError('Unable to load zone demand.')
+				}
+			})
+			.finally(() => {
+				if (active) {
+					setZoneLoading(false)
+				}
+			})
+
+		return () => {
+			active = false
+		}
 	}, [loadDemandZones, loadStats])
 
 	const handleOptimize = useCallback(async () => {
@@ -151,8 +171,27 @@ export default function Dashboard() {
 			}
 
 			await response.json()
-			await Promise.all([loadStats(), loadDemandZones()])
-		} catch (fetchError) {
+			setStatsLoading(true)
+			setStatsError('')
+			setZoneLoading(true)
+			setZoneError('')
+			await Promise.all([
+				loadStats()
+					.then((nextStats) => setStats(nextStats))
+					.catch(() => {
+						setStats(fallbackStats)
+						setStatsError('Unable to load live stats.')
+					})
+					.finally(() => setStatsLoading(false)),
+				loadDemandZones()
+					.then((nextZoneData) => setZoneData(nextZoneData))
+					.catch(() => {
+						setZoneData({ residential: 0, industrial: 0, hospital: 0 })
+						setZoneError('Unable to load zone demand.')
+					})
+					.finally(() => setZoneLoading(false)),
+			])
+		} catch {
 			setStatsError('Optimization failed to start.')
 		} finally {
 			setOptimizeLoading(false)

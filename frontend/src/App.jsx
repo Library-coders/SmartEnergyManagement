@@ -14,11 +14,11 @@ import {
   Sun,
 } from 'lucide-react'
 import {
+  BrowserRouter,
   NavLink,
   Outlet,
   Route,
   Routes,
-  useLocation,
 } from 'react-router-dom'
 
 import Benchmark from './pages/Benchmark.jsx'
@@ -54,16 +54,11 @@ function getInitialTheme() {
 function AppShell() {
   const [theme, setTheme] = useState(getInitialTheme)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const location = useLocation()
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     window.localStorage.setItem('theme', theme)
   }, [theme])
-
-  useEffect(() => {
-    setMobileNavOpen(false)
-  }, [location.pathname])
 
   const ThemeIcon = theme === 'dark' ? Sun : Moon
   const MobileIcon = mobileNavOpen ? PanelLeftClose : PanelLeftOpen
@@ -94,6 +89,7 @@ function AppShell() {
               className={({ isActive }) =>
                 `nav-link ${isActive ? 'is-active' : ''}`
               }
+              onClick={() => setMobileNavOpen(false)}
             >
               <Icon size={18} strokeWidth={2.2} />
               <span>{label}</span>
@@ -156,18 +152,20 @@ function AppShell() {
 
 function App() {
   return (
-    <Routes>
-      <Route element={<AppShell />}>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/simulation" element={<Simulation />} />
-        <Route path="/forecast" element={<Forecast />} />
-        <Route path="/renewable" element={<Renewable />} />
-        <Route path="/benchmark" element={<Benchmark />} />
-        <Route path="/stress-test" element={<StressTest />} />
-        <Route path="/carbon" element={<CarbonTracker />} />
-        <Route path="/reports" element={<Reports />} />
-      </Route>
-    </Routes>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/simulation" element={<Simulation />} />
+          <Route path="/forecast" element={<Forecast />} />
+          <Route path="/renewable" element={<Renewable />} />
+          <Route path="/benchmark" element={<Benchmark />} />
+          <Route path="/stress-test" element={<StressTest />} />
+          <Route path="/carbon" element={<CarbonTracker />} />
+          <Route path="/reports" element={<Reports />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
 
