@@ -1,15 +1,13 @@
 """FastAPI application for the Smart City Energy Management System."""
 
-from datetime import date, datetime
 import json
 from typing import Any
-from urllib.parse import urlencode
-from urllib.request import urlopen
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
+from requests.exceptions import RequestException
 
 try:
 	import aco as aco_module
@@ -19,6 +17,7 @@ try:
 	import generators as generators_module
 	import optimizer as optimizer_module
 	import pso as pso_module
+	import renewable as renewable_module
 except ImportError:  # pragma: no cover - fallback for package-style imports
 	from backend import aco as aco_module
 	from backend import config
@@ -27,6 +26,7 @@ except ImportError:  # pragma: no cover - fallback for package-style imports
 	from backend import generators as generators_module
 	from backend import optimizer as optimizer_module
 	from backend import pso as pso_module
+	from backend import renewable as renewable_module
 
 
 app = FastAPI(title="Smart City Energy Management System")
@@ -227,36 +227,11 @@ def optimize(payload: dict[str, Any] | None = None):
 	}
 
 
-def _fetch_open_meteo(city_name: str, lat: float, lon: float):
-	"""Fetch today's Open-Meteo hourly solar and wind data."""
-	today = date.today().isoformat()
-	params = {
-		"latitude": lat,
-		"longitude": lon,
-		"hourly": "direct_normal_irradiance,wind_speed_10m",
-		"timezone": "Asia/Kolkata",
-		"start_date": today,
-		"end_date": today,
-	}
-	url = f"https://api.open-meteo.com/v1/forecast?{urlencode(params)}"
-	with urlopen(url, timeout=15) as response:
-		payload = json.loads(response.read().decode("utf-8"))
-	hourly = payload.get("hourly", {})
-	return {
-		"city": city_name,
-		"latitude": lat,
-		"longitude": lon,
-		"date": today,
-		"solar_irradiance": hourly.get("direct_normal_irradiance", []),
-		"wind_speed": hourly.get("wind_speed_10m", []),
-	}
-
-
 @app.get("/api/renewable")
-def renewable(city: str = "New Delhi", lat: float = 28.6, lon: float = 77.2):
+def get_renewable():
 	try:
-		return numpy_to_python(_fetch_open_meteo(city, lat, lon))
-	except Exception as exc:  # pragma: no cover - network failure path
+		return renewable_module.get_renewable_forecast()
+	except (RequestException, ValueError, TypeError) as exc:  # pragma: no cover - network failure path
 		raise HTTPException(status_code=502, detail=f"Failed to fetch renewable data: {exc}") from exc
 
 
